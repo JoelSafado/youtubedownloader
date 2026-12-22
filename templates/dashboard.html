@@ -40,8 +40,16 @@
   <p class="hint">Cole o código que você recebeu. Se já tiver dias ativos, o tempo é somado.</p>
 
   <h2>Seu aplicativo</h2>
-  <p class="hint">Baixe o YouTube Downloader e faça login com esta mesma conta.</p>
-  <a class="btn" href="#" onclick="alert('Em breve'); return false;">BAIXAR APP</a>
+  {% if app_available %}
+  <p class="hint">Baixe e instale. Ele cria um atalho na sua Área de Trabalho.</p>
+  <a class="btn primary" href="/download/app" download>⬇   BAIXAR E INSTALAR (103 MB)</a>
+  <p class="hint">
+    Depois de instalar, abra pelo atalho <b>YouTube Downloader</b> na Área de Trabalho.<br>
+    Para desinstalar: <b>Painel de Controle → Programas</b>.
+  </p>
+  {% else %}
+  <p class="hint">O aplicativo estará disponível em breve.</p>
+  {% endif %}
 </div>
 
 <script>

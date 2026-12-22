@@ -19,10 +19,12 @@ Rotas de API (JSON):
   POST /api/admin/ban/{id}
 """
 import datetime as dt
+import os
 from typing import Optional
 
 from fastapi import Cookie, Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
+                               RedirectResponse)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -32,6 +34,20 @@ import auth
 import config
 import keys as keys_mod
 from database import Key, SessionLocal, User, get_db, init_db
+
+# instalador do aplicativo (fiche em downloads/ ou use a URL do GitHub Releases)
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_EXE = os.path.join(_BASE_DIR, "downloads", "Setup_YouTubeDownloader.exe")
+
+# URL publica do instalador (GitHub Releases). Vazio = usar o arquivo local.
+APP_URL = os.getenv(
+    "APP_DOWNLOAD_URL",
+    "https://github.com/JoelSafado/youtubedownloader/releases/latest/download/Setup_YouTubeDownloader.exe",
+)
+
+
+def app_disponivel() -> bool:
+    return bool(APP_URL) or os.path.exists(APP_EXE)
 
 app = FastAPI(title="YTDown Auth")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -156,7 +172,25 @@ def page_dashboard(request: Request):
     u = current_user(request)
     if not u:
         return RedirectResponse("/login", status_code=302)
-    return render(request, "dashboard.html", {**user_status(u)})
+    return render(request, "dashboard.html",
+                  {**user_status(u), "app_available": app_disponivel()})
+
+
+@app.get("/download/app")
+def download_app(request: Request):
+    """Redireciona para o instalador. Exige login."""
+    u = current_user(request)
+    if not u:
+        return RedirectResponse("/login", status_code=302)
+    if APP_URL:
+        return RedirectResponse(APP_URL, status_code=302)
+    if not os.path.exists(APP_EXE):
+        raise HTTPException(404, "Aplicativo ainda não disponível")
+    return FileResponse(
+        APP_EXE,
+        media_type="application/vnd.microsoft.portable-executable",
+        filename="Setup_YouTubeDownloader.exe",
+    )
 
 
 @app.get("/admin", response_class=HTMLResponse)
