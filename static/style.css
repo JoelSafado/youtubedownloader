@@ -32,15 +32,15 @@ header {
 
 /* icone do app no lugar do ponto — tamanho travado (nunca estica) */
 .logoicon {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  max-width: 20px;
-  min-height: 20px;
-  max-height: 20px;
-  border-radius: 5px;
+  width: 25px;
+  height: 25px;
+  min-width: 25px;
+  max-width: 25px;
+  min-height: 25px;
+  max-height: 25px;
+  border-radius: 6px;
   display: block;
-  flex: 0 0 20px;
+  flex: 0 0 25px;
   object-fit: contain;
 }
 
