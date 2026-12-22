@@ -1,32 +1,32 @@
-# YouTube Downloader — Site + API
+﻿# YouTube Downloader â€” Site + API
 
-Sistema de login e chaves de ativação para o app YouTube Downloader.
+Sistema de login e chaves de ativaÃ§Ã£o para o app YouTube Downloader.
 
-## 🌐 Site no ar
+## ðŸŒ Site no ar
 
-**https://web-production-75012386.up.railway.app**
+**https://youtubedownload.up.railway.app**
 
-| Página | Link |
+| PÃ¡gina | Link |
 |---|---|
-| Criar conta | https://web-production-75012386.up.railway.app/register |
-| Entrar | https://web-production-75012386.up.railway.app/login |
-| Meu painel | https://web-production-75012386.up.railway.app/dashboard |
-| Admin | https://web-production-75012386.up.railway.app/admin |
+| Criar conta | https://youtubedownload.up.railway.app/register |
+| Entrar | https://youtubedownload.up.railway.app/login |
+| Meu painel | https://youtubedownload.up.railway.app/dashboard |
+| Admin | https://youtubedownload.up.railway.app/admin |
 
-Banco: **PostgreSQL** (Railway) — os dados não somem em redeploy.
+Banco: **PostgreSQL** (Railway) â€” os dados nÃ£o somem em redeploy.
 
 ## O que faz
 
-- Cadastro e login com usuário/senha
-- Resgate de chaves (`XXXX-XXXX-XXXX`) com duração de 5 / 7 / 30 / 90 / 365 dias
-- Painel do usuário mostrando **dias restantes até expirar**
-- Painel admin: gerar chaves em lote, ver usuários, dar dias, banir
+- Cadastro e login com usuÃ¡rio/senha
+- Resgate de chaves (`XXXX-XXXX-XXXX`) com duraÃ§Ã£o de 5 / 7 / 30 / 90 / 365 dias
+- Painel do usuÃ¡rio mostrando **dias restantes atÃ© expirar**
+- Painel admin: gerar chaves em lote, ver usuÃ¡rios, dar dias, banir
 - API para o app desktop validar acesso a cada download
 
 ## Stack
 
 - **FastAPI** + Jinja2 (HTML server-rendered)
-- **SQLAlchemy** (SQLite em dev, PostgreSQL em produção)
+- **SQLAlchemy** (SQLite em dev, PostgreSQL em produÃ§Ã£o)
 - **JWT** em cookie httpOnly
 - **bcrypt** para senhas
 
@@ -41,17 +41,17 @@ uvicorn main:app --reload
 
 Abre http://127.0.0.1:8000
 
-Admin padrão (dev): `admin` / `admin123`
+Admin padrÃ£o (dev): `admin` / `admin123`
 
-## Variáveis de ambiente
+## VariÃ¡veis de ambiente
 
-| Variável | Obrigatória | Descrição |
+| VariÃ¡vel | ObrigatÃ³ria | DescriÃ§Ã£o |
 |---|---|---|
-| `SECRET_KEY` | **produção** | chave para assinar o JWT. Gere uma aleatória longa. |
-| `DATABASE_URL` | produção | Railway injeta automaticamente ao criar o PostgreSQL |
-| `ADMIN_USER` | não | padrão `admin` |
-| `ADMIN_PASS` | não | padrão `admin123` — **troque em produção** |
-| `PUBLIC_URL` | não | URL pública do site, exibida no app |
+| `SECRET_KEY` | **produÃ§Ã£o** | chave para assinar o JWT. Gere uma aleatÃ³ria longa. |
+| `DATABASE_URL` | produÃ§Ã£o | Railway injeta automaticamente ao criar o PostgreSQL |
+| `ADMIN_USER` | nÃ£o | padrÃ£o `admin` |
+| `ADMIN_PASS` | nÃ£o | padrÃ£o `admin123` â€” **troque em produÃ§Ã£o** |
+| `PUBLIC_URL` | nÃ£o | URL pÃºblica do site, exibida no app |
 
 Gerar SECRET_KEY:
 
@@ -61,13 +61,13 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 ## API (usada pelo app desktop)
 
-| Método | Rota | Body | Retorno |
+| MÃ©todo | Rota | Body | Retorno |
 |---|---|---|---|
 | POST | `/api/register` | `{username, password, email?}` | `{ok, token, active, days_left, ...}` |
 | POST | `/api/login` | `{username, password}` | `{ok, token, active, days_left, ...}` |
-| GET | `/api/me` | — (Bearer) | `{ok, active, days_left, expires_at, ...}` |
+| GET | `/api/me` | â€” (Bearer) | `{ok, active, days_left, expires_at, ...}` |
 | POST | `/api/redeem` | `{code}` (Bearer) | `{ok, message, days_left, ...}` |
-| POST | `/api/validate` | — (Bearer) | `200` se ativo, `403` se expirado |
+| POST | `/api/validate` | â€” (Bearer) | `200` se ativo, `403` se expirado |
 
 O app desktop chama `/api/validate` antes de baixar. Se retornar **403**, mostra
 `"Sua chave expirou"` e bloqueia tudo.
@@ -82,8 +82,8 @@ curl -X POST https://SEU-SITE/api/login \
 
 ## Deploy no Railway
 
-1. Crie um projeto → **Deploy from GitHub repo**
-2. Adicione **PostgreSQL** (New → Database → PostgreSQL)
+1. Crie um projeto â†’ **Deploy from GitHub repo**
+2. Adicione **PostgreSQL** (New â†’ Database â†’ PostgreSQL)
 3. Em **Variables**, adicione `SECRET_KEY` (e troque `ADMIN_PASS`)
 4. O Railway injeta `DATABASE_URL` automaticamente
 5. Deploy
@@ -91,18 +91,18 @@ curl -X POST https://SEU-SITE/api/login \
 ## Fluxo
 
 ```
-usuário cria conta  →  resgata chave  →  site mostra "X dias restantes"
-                                     ↓
+usuÃ¡rio cria conta  â†’  resgata chave  â†’  site mostra "X dias restantes"
+                                     â†“
                         app pede /api/validate
-                                     ↓
-                       200 → baixa   |   403 → "Sua chave expirou"
+                                     â†“
+                       200 â†’ baixa   |   403 â†’ "Sua chave expirou"
 ```
 
 ---
 
 ## App desktop
 
-O código do app fica em `ytdown/` (fora deste repositório). Ele usa `api_client.py`
+O cÃ³digo do app fica em `ytdown/` (fora deste repositÃ³rio). Ele usa `api_client.py`
 para:
 
 - fazer login neste site
@@ -124,13 +124,13 @@ Sem esse arquivo, o app usa `http://127.0.0.1:8899` (teste local).
 ### Fluxo completo
 
 ```
-usuário abre o app
-      ↓
-tela de login (ou sessão salva)
-      ↓
+usuÃ¡rio abre o app
+      â†“
+tela de login (ou sessÃ£o salva)
+      â†“
 app pergunta ao site: /api/validate
-      ↓
-   200 → liberado        |   403 → "Sua chave expirou"
-      ↓
+      â†“
+   200 â†’ liberado        |   403 â†’ "Sua chave expirou"
+      â†“
    baixa normalmente
 ```
