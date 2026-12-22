@@ -273,6 +273,18 @@ T = {
         "es": "Descarga el setup de nuevo y reinstala para que funcione!",
         "pt": "Baixe novamente o setup e reinstale para funcionar!",
     },
+
+    # ---------------- status no topo do site ----------------
+    "status_online": {
+        "en": "Status: online",
+        "es": "Estado: en linea",
+        "pt": "Status: online",
+    },
+    "status_offline": {
+        "en": "Status: offline",
+        "es": "Estado: sin conexion",
+        "pt": "Status: offline",
+    },
 }
 
 

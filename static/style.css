@@ -38,6 +38,37 @@ nav a { color: var(--dim); text-decoration: none; transition: color .15s; }
 nav a:hover { color: var(--fg); }
 nav a.out { color: var(--accent); }
 
+/* ---------- status online (canto superior direito) ---------- */
+.head-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.status-online {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 13px; border-radius: 20px;
+  background: rgba(0, 217, 163, .11);
+  border: 1px solid rgba(0, 217, 163, .42);
+  color: #29e8b4;
+  font-size: 13px; font-weight: 600; letter-spacing: .25px;
+  white-space: nowrap;
+}
+.status-online .sdot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #00d9a3;
+  box-shadow: 0 0 9px #00d9a3;
+  animation: pulse 2s ease-in-out infinite;
+}
+.status-online.off {
+  background: rgba(255, 59, 92, .11);
+  border-color: rgba(255, 59, 92, .42);
+  color: #ff7a93;
+}
+.status-online.off .sdot {
+  background: var(--accent); box-shadow: 0 0 9px var(--accent);
+  animation: none;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.82); }
+}
+
 /* ---------- seletor de idioma ---------- */
 .langsel { position: relative; }
 .langbtn {

@@ -12,7 +12,11 @@
     <div class="logo">
       <span class="dot"></span> YouTube Downloader
     </div>
-    <nav>
+    <div class="head-right">
+      <span class="status-online" id="sysstatus">
+        <span class="sdot"></span><span id="systext">{{ t('status_online') }}</span>
+      </span>
+      <nav>
       {% if username %}
       <a href="/dashboard">{{ t('nav_dashboard') }}</a>
       {% if is_admin %}<a href="/admin">{{ t('nav_admin') }}</a>{% endif %}
@@ -33,7 +37,8 @@
           {% endfor %}
         </div>
       </div>
-    </nav>
+      </nav>
+    </div>
   </header>
 
   {% block body %}{% endblock %}
@@ -52,6 +57,26 @@ document.addEventListener('click', function () {
   var m = document.getElementById('langmenu');
   if (m) m.classList.remove('open');
 });
+
+/* ---- status online: confere o servidor a cada 60s ---- */
+(function () {
+  var el = document.getElementById('sysstatus');
+  var tx = document.getElementById('systext');
+  if (!el || !tx) return;
+  var txtOn  = {{ t('status_online')|tojson }};
+  var txtOff = {{ t('status_offline')|tojson }};
+  function set(ok) {
+    el.classList.toggle('off', !ok);
+    tx.textContent = ok ? txtOn : txtOff;
+  }
+  function check() {
+    fetch('/health', { cache: 'no-store' })
+      .then(function (r) { set(r.ok); })
+      .catch(function () { set(false); });
+  }
+  check();
+  setInterval(check, 60000);
+})();
 </script>
 </body>
 </html>
