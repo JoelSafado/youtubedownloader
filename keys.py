@@ -46,20 +46,22 @@ def normalize(code: str) -> str:
     return f"{clean[:4]}-{clean[4:8]}-{clean[8:12]}"
 
 
-def redeem(db: OrmSession, user: User, raw_code: str):
+def redeem(db: OrmSession, user: User, raw_code: str, lang: str = "en"):
     """Resgata a key para o usuário.
 
     Retorna (ok: bool, mensagem: str)
     """
+    import i18n
+
     code = normalize(raw_code)
     if not code:
-        return False, "Formato inválido. Use XXXX-XXXX-XXXX"
+        return False, i18n.t("err_key_format", lang)
 
     key = db.query(Key).filter(Key.code == code).first()
     if not key:
-        return False, "Chave não encontrada."
+        return False, i18n.t("err_key_notfound", lang)
     if key.used_by is not None:
-        return False, "Esta chave já foi usada."
+        return False, i18n.t("err_key_used", lang)
 
     now = dt.datetime.utcnow()
 
@@ -72,4 +74,4 @@ def redeem(db: OrmSession, user: User, raw_code: str):
     user.key_id = key.id
 
     db.commit()
-    return True, f"Chave ativada! +{key.duration_days} dias."
+    return True, i18n.t("ok_key_activated", lang, n=key.duration_days)

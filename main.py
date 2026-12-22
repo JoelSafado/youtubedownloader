@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session as OrmSession
 
 import auth
 import config
+import i18n
 import keys as keys_mod
 from database import Key, SessionLocal, User, get_db, init_db
 
@@ -122,10 +123,30 @@ def require_admin(request: Request):
 
 
 def render(request: Request, name: str, ctx: dict, status_code: int = 200):
-    """Wrapper para TemplateResponse com a API nova do Starlette (>=0.29 / 1.x)."""
+    """Wrapper para TemplateResponse com a API nova do Starlette (>=0.29 / 1.x).
+
+    Injeta automaticamente o idioma atual (cookie > Accept-Language)
+    e a lista de idiomas disponiveis para o seletor.
+    """
+    lang = i18n.current(request)
+    base = {
+        "lang": lang,
+        "langs": i18n.LANGS,
+        "lang_names": i18n.LANG_NAMES,
+        "lang_short": i18n.LANG_SHORT,
+        "t": i18n.make_getter(lang),
+    }
+    base.update(ctx)
     return templates.TemplateResponse(
-        request=request, name=name, context=ctx, status_code=status_code,
+        request=request, name=name, context=base, status_code=status_code,
     )
+
+
+def set_lang_cookie(response, lang: str):
+    """Grava o idioma por 1 ano."""
+    response.set_cookie("lang", lang, max_age=60 * 60 * 24 * 365,
+                        samesite="lax")
+    return response
 
 
 def user_status(u: User) -> dict:
@@ -149,6 +170,16 @@ def user_status(u: User) -> dict:
 # ========================================================================
 #  PÁGINAS
 # ========================================================================
+@app.get("/lang/{code}")
+def set_language(code: str, request: Request, next: str = "/dashboard"):
+    """Troca o idioma e volta para a pagina anterior."""
+    lang = i18n.normalize(code)
+    # so aceita caminhos internos (evita open redirect)
+    dest = next if next.startswith("/") and not next.startswith("//") else "/dashboard"
+    r = RedirectResponse(dest, status_code=302)
+    return set_lang_cookie(r, lang)
+
+
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
     u = current_user(request)
@@ -224,9 +255,11 @@ def form_login(
     username = username.strip()
     u = db.query(User).filter(User.username == username).first()
     if not u or not auth.verify_password(password, u.password_hash):
-        return render(request, "login.html", {"erro": "Usuário ou senha incorretos."}, 401)
+        return render(request, "login.html",
+                      {"erro": i18n.t("err_bad_login", i18n.current(request))}, 401)
     if u.is_banned:
-        return render(request, "login.html", {"erro": "Conta bloqueada."}, 403)
+        return render(request, "login.html",
+                      {"erro": i18n.t("err_banned", i18n.current(request))}, 403)
     u.last_login = dt.datetime.utcnow()
     db.commit()
 
@@ -249,21 +282,24 @@ def form_register(
     username = username.strip()
     email = email.strip().lower() or None
 
-    def err(msg):
-        return render(request, "register.html", {"erro": msg}, 400)
+    lang = i18n.current(request)
+
+    def err(msg_key):
+        return render(request, "register.html",
+                      {"erro": i18n.t(msg_key, lang)}, 400)
 
     if len(username) < 3 or len(username) > 20:
-        return err("Usuário precisa ter entre 3 e 20 caracteres.")
+        return err("err_user_len")
     if not username.replace("_", "").isalnum():
-        return err("Usuário: apenas letras, números e _")
+        return err("err_user_chars")
     if len(password) < 6:
-        return err("Senha precisa ter no mínimo 6 caracteres.")
+        return err("err_pass_len")
     if password != password2:
-        return err("As senhas não conferem.")
+        return err("err_pass_match")
     if db.query(User).filter(User.username == username).first():
-        return err("Este usuário já existe.")
+        return err("err_user_exists")
     if email and db.query(User).filter(User.email == email).first():
-        return err("Este email já está cadastrado.")
+        return err("err_email_exists")
 
     u = User(username=username, email=email,
              password_hash=auth.hash_password(password))
@@ -286,10 +322,11 @@ def form_redeem(
 ):
     # recarrega na sessão que vai commitar
     u2 = db.query(User).filter(User.id == user.id).first()
-    ok, msg = keys_mod.redeem(db, u2, code)
+    ok, msg = keys_mod.redeem(db, u2, code, lang=i18n.current(request))
     db.refresh(u2)
     return render(request, "dashboard.html",
                   {**user_status(u2),
+                   "app_available": app_disponivel(),
                    "msg_ok": msg if ok else None,
                    "msg_erro": None if ok else msg})
 

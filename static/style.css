@@ -33,10 +33,32 @@ header {
   width: 11px; height: 11px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 14px var(--accent);
 }
-nav { display: flex; gap: 18px; font-size: 14px; }
+nav { display: flex; gap: 18px; font-size: 14px; align-items: center; }
 nav a { color: var(--dim); text-decoration: none; transition: color .15s; }
 nav a:hover { color: var(--fg); }
 nav a.out { color: var(--accent); }
+
+/* ---------- seletor de idioma ---------- */
+.langsel { position: relative; }
+.langbtn {
+  background: #171720; border: 1px solid var(--border); color: var(--fg);
+  padding: 6px 11px; border-radius: 8px; font-size: 13px; cursor: pointer;
+  font-family: inherit; transition: border-color .15s, background .15s;
+}
+.langbtn:hover { border-color: var(--accent); background: #1d1d29; }
+.langmenu {
+  display: none; position: absolute; right: 0; top: calc(100% + 6px);
+  background: #14141c; border: 1px solid var(--border); border-radius: 10px;
+  padding: 6px; min-width: 160px; z-index: 50;
+  box-shadow: 0 10px 30px rgba(0,0,0,.55);
+}
+.langmenu.open { display: block; }
+.langmenu a {
+  display: flex; align-items: center; gap: 9px; padding: 9px 11px;
+  border-radius: 7px; color: var(--fg); font-size: 14px;
+}
+.langmenu a:hover { background: #20202c; }
+.langmenu a.on { background: #20202c; color: var(--accent2); font-weight: 600; }
 
 /* ---------- cards ---------- */
 .card {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{ {'en':'en','es':'es','pt':'pt-BR'}.get(lang, 'en') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,13 +12,28 @@
     <div class="logo">
       <span class="dot"></span> YouTube Downloader
     </div>
-    {% if username %}
     <nav>
-      <a href="/dashboard">Painel</a>
-      {% if is_admin %}<a href="/admin">Admin</a>{% endif %}
-      <a href="/logout" class="out">Sair</a>
+      {% if username %}
+      <a href="/dashboard">{{ t('nav_dashboard') }}</a>
+      {% if is_admin %}<a href="/admin">{{ t('nav_admin') }}</a>{% endif %}
+      <a href="/logout" class="out">{{ t('nav_logout') }}</a>
+      {% endif %}
+
+      <div class="langsel">
+        <button class="langbtn" type="button" onclick="toggleLang(event)">
+          🌐 {{ lang_short.get(lang, 'EN') }} ▾
+        </button>
+        <div class="langmenu" id="langmenu">
+          {% for code in langs %}
+          <a href="/lang/{{ code }}?next={{ request.url.path }}"
+             class="{% if code == lang %}on{% endif %}">
+            {% if code == 'en' %}🇬🇧{% elif code == 'es' %}🇪🇸{% else %}🇧🇷{% endif %}
+            {{ lang_names[code] }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
     </nav>
-    {% endif %}
   </header>
 
   {% block body %}{% endblock %}
@@ -27,5 +42,16 @@
     YouTube Downloader &middot; yt-dlp
   </footer>
 </div>
+
+<script>
+function toggleLang(e) {
+  e.stopPropagation();
+  document.getElementById('langmenu').classList.toggle('open');
+}
+document.addEventListener('click', function () {
+  var m = document.getElementById('langmenu');
+  if (m) m.classList.remove('open');
+});
+</script>
 </body>
 </html>

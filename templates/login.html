@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Entrar — YouTube Downloader{% endblock %}
+{% block title %}{{ t('login_title') }} — YouTube Downloader{% endblock %}
 {% block body %}
 <div class="card narrow">
-  <h1>Entrar</h1>
-  <p class="sub">Acesse sua conta para liberar o aplicativo.</p>
+  <h1>{{ t('login_title') }}</h1>
+  <p class="sub">{{ t('login_sub') }}</p>
 
   {% if erro %}<div class="alert err">{{ erro }}</div>{% endif %}
 
   <form method="post" action="/login">
-    <label>Usuário</label>
+    <label>{{ t('label_username') }}</label>
     <input name="username" autocomplete="username" required autofocus>
 
-    <label>Senha</label>
+    <label>{{ t('label_password') }}</label>
     <input name="password" type="password" autocomplete="current-password" required>
 
-    <button class="btn primary" type="submit">ENTRAR</button>
+    <button class="btn primary" type="submit">{{ t('btn_signin') }}</button>
   </form>
 
-  <p class="foot">Não tem conta? <a href="/register">Criar conta</a></p>
+  <p class="foot">{{ t('no_account') }} <a href="/register">{{ t('create_account') }}</a></p>
 </div>
 {% endblock %}

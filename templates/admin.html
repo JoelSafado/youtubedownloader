@@ -1,37 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Admin — YouTube Downloader{% endblock %}
+{% block title %}{{ t('admin_title') }} — YouTube Downloader{% endblock %}
 {% block body %}
 
 <div class="card">
-  <h1>Painel Admin</h1>
+  <h1>{{ t('admin_title') }}</h1>
 
-  <h2>Gerar chaves</h2>
+  <h2>{{ t('generate_keys') }}</h2>
   <div class="inline">
     <select id="dur">
       {% for d in durations %}
-      <option value="{{ d }}">{{ d }} dias</option>
+      <option value="{{ d }}">{{ d }} {{ t('days_suffix') }}</option>
       {% endfor %}
     </select>
     <input id="qty" type="number" value="1" min="1" max="100" style="width:90px">
-    <input id="note" placeholder="nota (opcional)" style="flex:1">
-    <button class="btn primary" onclick="gerar()">GERAR</button>
+    <input id="note" placeholder="{{ t('ph_note') }}" style="flex:1">
+    <button class="btn primary" onclick="gerar()">{{ t('btn_generate') }}</button>
   </div>
   <pre id="saida" class="codes"></pre>
 
-  <h2>Chaves</h2>
+  <h2>{{ t('keys') }}</h2>
   <table id="tkeys">
-    <thead><tr><th>Código</th><th>Dias</th><th>Status</th><th>Usuário</th><th>Criada</th></tr></thead>
+    <thead><tr>
+      <th>{{ t('th_code') }}</th><th>{{ t('th_days') }}</th><th>{{ t('th_status') }}</th>
+      <th>{{ t('th_user') }}</th><th>{{ t('th_created') }}</th>
+    </tr></thead>
     <tbody></tbody>
   </table>
 
-  <h2>Usuários</h2>
+  <h2>{{ t('users') }}</h2>
   <table id="tusers">
-    <thead><tr><th>Usuário</th><th>Chave</th><th>Expira</th><th>Criado</th><th>Ações</th></tr></thead>
+    <thead><tr>
+      <th>{{ t('th_user') }}</th><th>{{ t('th_key') }}</th><th>{{ t('th_expires') }}</th>
+      <th>{{ t('th_created') }}</th><th>{{ t('th_actions') }}</th>
+    </tr></thead>
     <tbody></tbody>
   </table>
 </div>
 
 <script>
+// textos traduzidos injetados pelo servidor
+const L = {
+  used:     {{ t('tag_used')|tojson }},
+  free:     {{ t('tag_free')|tojson }},
+  admin:    {{ t('tag_admin')|tojson }},
+  banned:   {{ t('tag_banned')|tojson }},
+  active:   {{ t('active_short')|tojson }},
+  noAccess: {{ t('no_access_short')|tojson }},
+  unban:    {{ t('btn_release')|tojson }},
+  ban:      {{ t('btn_ban')|tojson }},
+  noKeys:   {{ t('no_keys_yet')|tojson }},
+  noUsers:  {{ t('no_users')|tojson }},
+  error:    {{ t('error_label')|tojson }}
+};
+
 async function api(url, opt = {}) {
   const r = await fetch(url, { credentials: 'same-origin', ...opt });
   if (!r.ok) {
@@ -48,10 +69,10 @@ async function carregarChaves() {
     <tr>
       <td><code>${k.code}</code></td>
       <td>${k.days}</td>
-      <td>${k.used ? '<span class="tag used">usada</span>' : '<span class="tag free">livre</span>'}</td>
+      <td>${k.used ? `<span class="tag used">${L.used}</span>` : `<span class="tag free">${L.free}</span>`}</td>
       <td>${k.owner || '—'}</td>
       <td class="dim">${k.created_at}</td>
-    </tr>`).join('') || '<tr><td colspan="5" class="dim">Nenhuma chave ainda.</td></tr>';
+    </tr>`).join('') || `<tr><td colspan="5" class="dim">${L.noKeys}</td></tr>`;
 }
 
 async function carregarUsuarios() {
@@ -59,16 +80,16 @@ async function carregarUsuarios() {
   const tb = document.querySelector('#tusers tbody');
   tb.innerHTML = d.users.map(u => `
     <tr>
-      <td>${u.username}${u.admin ? ' <span class="tag adm">admin</span>' : ''}${u.banned ? ' <span class="tag ban">banido</span>' : ''}</td>
-      <td>${u.active ? `<span class="okc">ativo · ${u.days_left}d</span>` : '<span class="err">sem acesso</span>'}</td>
+      <td>${u.username}${u.admin ? ` <span class="tag adm">${L.admin}</span>` : ''}${u.banned ? ` <span class="tag ban">${L.banned}</span>` : ''}</td>
+      <td>${u.active ? `<span class="okc">${L.active} · ${u.days_left}d</span>` : `<span class="err">${L.noAccess}</span>`}</td>
       <td class="dim">${u.expires_at || '—'}</td>
       <td class="dim">${u.created_at}</td>
       <td>
         <button class="btn tiny" onclick="dar(${u.id},7)">+7d</button>
         <button class="btn tiny" onclick="dar(${u.id},30)">+30d</button>
-        <button class="btn tiny danger" onclick="banir(${u.id})">${u.banned ? 'liberar' : 'banir'}</button>
+        <button class="btn tiny danger" onclick="banir(${u.id})">${u.banned ? L.unban : L.ban}</button>
       </td>
-    </tr>`).join('') || '<tr><td colspan="5" class="dim">Nenhum usuário.</td></tr>';
+    </tr>`).join('') || `<tr><td colspan="5" class="dim">${L.noUsers}</td></tr>`;
 }
 
 async function gerar() {
@@ -83,12 +104,12 @@ async function gerar() {
     });
     document.getElementById('saida').textContent = d.codes.join('\n');
     carregarChaves();
-  } catch (e) { alert('Erro: ' + e.message); }
+  } catch (e) { alert(L.error + ': ' + e.message); }
 }
 
 async function banir(id) {
   try { await api('/api/admin/ban/' + id, { method: 'POST' }); carregarUsuarios(); }
-  catch (e) { alert('Erro: ' + e.message); }
+  catch (e) { alert(L.error + ': ' + e.message); }
 }
 
 async function dar(id, dias) {
@@ -98,7 +119,7 @@ async function dar(id, dias) {
     });
     if (!r.ok) throw new Error('falhou');
     carregarUsuarios();
-  } catch (e) { alert('Erro: ' + e.message); }
+  } catch (e) { alert(L.error + ': ' + e.message); }
 }
 
 carregarChaves();

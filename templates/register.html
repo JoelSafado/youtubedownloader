@@ -1,30 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Criar conta — YouTube Downloader{% endblock %}
+{% block title %}{{ t('register_title') }} — YouTube Downloader{% endblock %}
 {% block body %}
 <div class="card narrow">
-  <h1>Criar conta</h1>
-  <p class="sub">Depois de criar, resgate uma chave para liberar o acesso.</p>
+  <h1>{{ t('register_title') }}</h1>
+  <p class="sub">{{ t('register_sub') }}</p>
 
   {% if erro %}<div class="alert err">{{ erro }}</div>{% endif %}
 
   <form method="post" action="/register">
-    <label>Usuário</label>
+    <label>{{ t('label_username') }}</label>
     <input name="username" autocomplete="username" required autofocus
-           placeholder="de 3 a 20 caracteres">
+           placeholder="{{ t('ph_username') }}">
 
-    <label>Email <span class="opt">(opcional)</span></label>
+    <label>{{ t('label_email') }} <span class="opt">{{ t('optional') }}</span></label>
     <input name="email" type="email" autocomplete="email">
 
-    <label>Senha</label>
+    <label>{{ t('label_password') }}</label>
     <input name="password" type="password" autocomplete="new-password"
-           required placeholder="mínimo 6 caracteres">
+           required placeholder="{{ t('ph_password') }}">
 
-    <label>Repetir senha</label>
+    <label>{{ t('label_password2') }}</label>
     <input name="password2" type="password" autocomplete="new-password" required>
 
-    <button class="btn primary" type="submit">CRIAR CONTA</button>
+    <button class="btn primary" type="submit">{{ t('btn_create') }}</button>
   </form>
 
-  <p class="foot">Já tem conta? <a href="/login">Entrar</a></p>
+  <p class="foot">{{ t('have_account') }} <a href="/login">{{ t('go_signin') }}</a></p>
 </div>
 {% endblock %}
