@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #000000;
   --card: #0e0e10;
   --card2: #16161a;
@@ -28,11 +28,7 @@ header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 4px 22px; gap: 16px; flex-wrap: wrap;
 }
-.logo { font-weight: 700; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; }
-.logoicon {
-  width: 30px; height: 30px; border-radius: 7px;
-  display: block; flex: 0 0 auto;
-}
+.logo { font-weight: 700; letter-spacing: .3px; display: flex; align-items: center; gap: 9px; }
 .dot {
   width: 11px; height: 11px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 14px var(--accent);
