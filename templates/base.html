@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}YouTube Downloader{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <span class="dot"></span> YouTube Downloader
+    </div>
+    {% if username %}
+    <nav>
+      <a href="/dashboard">Painel</a>
+      {% if is_admin %}<a href="/admin">Admin</a>{% endif %}
+      <a href="/logout" class="out">Sair</a>
+    </nav>
+    {% endif %}
+  </header>
+
+  {% block body %}{% endblock %}
+
+  <footer>
+    YouTube Downloader &middot; yt-dlp
+  </footer>
+</div>
+</body>
+</html>

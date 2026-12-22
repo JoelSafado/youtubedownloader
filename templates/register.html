@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Criar conta — YouTube Downloader{% endblock %}
+{% block body %}
+<div class="card narrow">
+  <h1>Criar conta</h1>
+  <p class="sub">Depois de criar, resgate uma chave para liberar o acesso.</p>
+
+  {% if erro %}<div class="alert err">{{ erro }}</div>{% endif %}
+
+  <form method="post" action="/register">
+    <label>Usuário</label>
+    <input name="username" autocomplete="username" required autofocus
+           placeholder="de 3 a 20 caracteres">
+
+    <label>Email <span class="opt">(opcional)</span></label>
+    <input name="email" type="email" autocomplete="email">
+
+    <label>Senha</label>
+    <input name="password" type="password" autocomplete="new-password"
+           required placeholder="mínimo 6 caracteres">
+
+    <label>Repetir senha</label>
+    <input name="password2" type="password" autocomplete="new-password" required>
+
+    <button class="btn primary" type="submit">CRIAR CONTA</button>
+  </form>
+
+  <p class="foot">Já tem conta? <a href="/login">Entrar</a></p>
+</div>
+{% endblock %}

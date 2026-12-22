@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Entrar — YouTube Downloader{% endblock %}
+{% block body %}
+<div class="card narrow">
+  <h1>Entrar</h1>
+  <p class="sub">Acesse sua conta para liberar o aplicativo.</p>
+
+  {% if erro %}<div class="alert err">{{ erro }}</div>{% endif %}
+
+  <form method="post" action="/login">
+    <label>Usuário</label>
+    <input name="username" autocomplete="username" required autofocus>
+
+    <label>Senha</label>
+    <input name="password" type="password" autocomplete="current-password" required>
+
+    <button class="btn primary" type="submit">ENTRAR</button>
+  </form>
+
+  <p class="foot">Não tem conta? <a href="/register">Criar conta</a></p>
+</div>
+{% endblock %}

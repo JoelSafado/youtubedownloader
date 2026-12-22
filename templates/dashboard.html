@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Meu painel — YouTube Downloader{% endblock %}
+{% block body %}
+
+{% if msg_ok %}<div class="alert ok">{{ msg_ok }}</div>{% endif %}
+{% if msg_erro %}<div class="alert err">{{ msg_erro }}</div>{% endif %}
+
+<div class="card">
+  <div class="row-between">
+    <h1>Olá, {{ username }}</h1>
+    {% if is_admin %}<a class="btn small" href="/admin">Painel Admin</a>{% endif %}
+  </div>
+
+  <h2>Sua chave</h2>
+
+  {% if active %}
+  <div class="keybox active">
+    <div class="kstatus">🟢 ATIVA</div>
+    <div class="kbig">{{ days_left }} dia{% if days_left != 1 %}s{% endif %} restante{% if days_left != 1 %}s{% endif %}</div>
+    <div class="ksub">Expira em {{ expires_at }}</div>
+    <div class="bar"><div class="fill" style="width: {{ (days_left / 30 * 100) if days_left < 30 else 100 }}%"></div></div>
+    <div class="ksub small">Atualize antes do vencimento para não perder acesso.</div>
+  </div>
+  {% else %}
+  <div class="keybox expired">
+    <div class="kstatus">🔒 EXPIRADA</div>
+    <div class="kbig">Sem acesso</div>
+    <div class="ksub">
+      {% if expires_at %}Expirou em {{ expires_at }}{% else %}Você ainda não resgatou nenhuma chave.{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <h2>Resgatar chave</h2>
+  <form method="post" action="/redeem" class="inline">
+    <input name="code" placeholder="XXXX-XXXX-XXXX" required
+           style="text-transform: uppercase" autocomplete="off">
+    <button class="btn primary" type="submit">RESGATAR</button>
+  </form>
+  <p class="hint">Cole o código que você recebeu. Se já tiver dias ativos, o tempo é somado.</p>
+
+  <h2>Seu aplicativo</h2>
+  <p class="hint">Baixe o YouTube Downloader e faça login com esta mesma conta.</p>
+  <a class="btn" href="#" onclick="alert('Em breve'); return false;">BAIXAR APP</a>
+</div>
+
+<script>
+// atualiza o contador sem recarregar
+(function () {
+  const secs = {{ seconds_left|default(0) }};
+  if (!secs) return;
+  const el = document.querySelector('.kbig');
+  if (!el) return;
+  let s = secs;
+  setInterval(() => {
+    s = Math.max(0, s - 1);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    el.textContent = d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
+  }, 1000);
+})();
+</script>
+{% endblock %}
