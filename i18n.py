@@ -261,6 +261,18 @@ T = {
         "es": "Clave activada! +{n} dias.",
         "pt": "Chave ativada! +{n} dias.",
     },
+
+    # ---------------- aviso de versao (aparece no app) ----------------
+    "notice_ok": {
+        "en": "Software fully updated and working!",
+        "es": "Software actualizado 100% funcionando!",
+        "pt": "Software atualizado 100% funcionando!",
+    },
+    "notice_update": {
+        "en": "Download the setup again and reinstall to keep it working!",
+        "es": "Descarga el setup de nuevo y reinstala para que funcione!",
+        "pt": "Baixe novamente o setup e reinstale para funcionar!",
+    },
 }
 
 

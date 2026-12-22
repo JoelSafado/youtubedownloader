@@ -407,6 +407,7 @@ def api_validate(request: Request):
     """O APP DESKTOP chama isso antes de baixar.
 
     Retorna 200 se a key está ativa, 403 se expirou.
+    Também devolve o AVISO de versão (mensagem que o cliente vê no app).
     """
     user = current_user(request)
     if not user:
@@ -414,7 +415,82 @@ def api_validate(request: Request):
     st = user_status(user)
     if not st["active"]:
         raise HTTPException(403, "Sua chave expirou")
-    return {"ok": True, **st}
+
+    return {"ok": True, **st, "notice": status_aviso(request)}
+
+
+# ========================================================================
+#  AVISO DE VERSAO (o que o cliente ve dentro do app)
+# ========================================================================
+# Configure no Railway:
+#   APP_VERSION_OK  = "1.0.4"      -> versao atual publicada
+#   APP_NOTICE_MODE = "ok"|"update" -> forca o estado (opcional)
+#
+# O app manda a versao dele em ?build=1.0.4. Se for diferente da atual,
+# mostra "baixe novamente e reinstale". Se igual, "tudo atualizado".
+
+APP_VERSION_OK = os.getenv("APP_VERSION_OK", "1.0.4")
+
+
+def _confirmar_versao() -> str:
+    """Le a versao mais recente do GitHub (cache de 10 min)."""
+    global _VER_CACHE
+    import time as _t
+    agora = _t.time()
+    if _VER_CACHE and (agora - _VER_CACHE[0]) < 600:
+        return _VER_CACHE[1]
+    try:
+        import json
+        import urllib.request
+        url = ("https://api.github.com/repos/JoelSafado/youtubedownloader"
+               "/releases/latest")
+        req = urllib.request.Request(url, headers={"User-Agent": "ytdown"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            tag = json.loads(r.read().decode()).get("tag_name", "")
+        versao = tag.lstrip("vV") or APP_VERSION_OK
+    except Exception:
+        versao = APP_VERSION_OK
+    _VER_CACHE = (agora, versao)
+    return versao
+
+
+_VER_CACHE = None
+
+
+def status_aviso(request: Request) -> dict:
+    """Monta o aviso que aparece embaixo do tempo restante no app."""
+    lang = i18n.normalize(request.query_params.get("lang")
+                          or request.headers.get("accept-language", "en"))
+    cliente = (request.query_params.get("build") or "").strip()
+    modo = (os.getenv("APP_NOTICE_MODE") or "").strip().lower()
+
+    if modo in ("ok", "update"):
+        atualizado = modo == "ok"
+    elif not cliente:
+        atualizado = True          # app antigo nao manda versao -> nao incomoda
+    else:
+        atualizado = cliente == _confirmar_versao()
+
+    site = (config.PUBLIC_URL or "").rstrip("/")
+
+    if atualizado:
+        texto = i18n.t("notice_ok", lang)
+    else:
+        texto = i18n.t("notice_update", lang)
+
+    return {
+        "ok": atualizado,
+        "text": texto,
+        "url": site + "/",
+        "version_current": _confirmar_versao(),
+        "version_client": cliente or None,
+    }
+
+
+@app.get("/api/status")
+def api_status(request: Request):
+    """Aviso sem precisar de login (usado pela tela de login do app)."""
+    return status_aviso(request)
 
 
 # ========================================================================
