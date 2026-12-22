@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}YouTube Downloader{% endblock %}</title>
+  <link rel="icon" type="image/png" href="/static/icon.png">
+  <link rel="apple-touch-icon" href="/static/icon-256.png">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="logo">
-      <span class="dot"></span> YouTube Downloader
+      <img class="logoicon" src="/static/icon-256.png" alt="YouTube Downloader">
+      YouTube Downloader
     </div>
     <div class="head-right">
       <span class="status-online" id="sysstatus">
@@ -44,7 +47,7 @@
   {% block body %}{% endblock %}
 
   <footer>
-    YouTube Downloader &middot; yt-dlp
+    YouTube Downloader
   </footer>
 </div>
 
