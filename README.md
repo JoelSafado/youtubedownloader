@@ -2,6 +2,19 @@
 
 Sistema de login e chaves de ativação para o app YouTube Downloader.
 
+## 🌐 Site no ar
+
+**https://web-production-75012386.up.railway.app**
+
+| Página | Link |
+|---|---|
+| Criar conta | https://web-production-75012386.up.railway.app/register |
+| Entrar | https://web-production-75012386.up.railway.app/login |
+| Meu painel | https://web-production-75012386.up.railway.app/dashboard |
+| Admin | https://web-production-75012386.up.railway.app/admin |
+
+Banco: **PostgreSQL** (Railway) — os dados não somem em redeploy.
+
 ## O que faz
 
 - Cadastro e login com usuário/senha
