@@ -84,3 +84,40 @@ usuário cria conta  →  resgata chave  →  site mostra "X dias restantes"
                                      ↓
                        200 → baixa   |   403 → "Sua chave expirou"
 ```
+
+---
+
+## App desktop
+
+O código do app fica em `ytdown/` (fora deste repositório). Ele usa `api_client.py`
+para:
+
+- fazer login neste site
+- salvar o token em `session.json`
+- chamar `/api/validate` **antes de cada download**
+
+Se a chave expirou, o app mostra **"Sua chave expirou"** e bloqueia tudo.
+
+### Apontar o app para o site
+
+Crie `ytdown/api_config.txt` com a URL:
+
+```
+https://SEU-SITE.up.railway.app
+```
+
+Sem esse arquivo, o app usa `http://127.0.0.1:8899` (teste local).
+
+### Fluxo completo
+
+```
+usuário abre o app
+      ↓
+tela de login (ou sessão salva)
+      ↓
+app pergunta ao site: /api/validate
+      ↓
+   200 → liberado        |   403 → "Sua chave expirou"
+      ↓
+   baixa normalmente
+```
